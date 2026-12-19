@@ -31,6 +31,22 @@ export const clampRoutePointsToBoundary = (
       changed = true
       return { ...point, x, y }
     })
-    if (!changed) return route
-    return { ...route, route: nextPoints }
+    let viasChanged = false
+    const nextVias = route.vias?.map((via) => {
+      let x = via.x
+      let y = via.y
+      if (x < boundary.minX) x = boundary.minX
+      else if (x > boundary.maxX) x = boundary.maxX
+      if (y < boundary.minY) y = boundary.minY
+      else if (y > boundary.maxY) y = boundary.maxY
+      if (x === via.x && y === via.y) return via
+      viasChanged = true
+      return { ...via, x, y }
+    })
+    if (!changed && !viasChanged) return route
+    return {
+      ...route,
+      ...(changed ? { route: nextPoints } : {}),
+      ...(viasChanged && nextVias ? { vias: nextVias } : {}),
+    }
   })

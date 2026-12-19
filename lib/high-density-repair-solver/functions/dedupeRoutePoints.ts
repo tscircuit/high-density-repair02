@@ -6,7 +6,11 @@ export const dedupeRoutePoints = (points: RoutePoint[]) => {
 
   for (const point of points) {
     const previous = result[result.length - 1]
-    if (previous && previous.z === point.z && pointsCoincide(previous, point)) {
+    if (
+      previous &&
+      (previous.z ?? 0) === (point.z ?? 0) &&
+      pointsCoincide(previous, point)
+    ) {
       continue
     }
     result.push(point)

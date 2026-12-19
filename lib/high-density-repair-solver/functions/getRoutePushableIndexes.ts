@@ -17,8 +17,33 @@ export const getRoutePushableIndexes = (
     return [0, 1]
   }
 
+  let firstPushableIndex = 1
+  let lastPushableIndex = points.length - 2
+
+  while (
+    firstPushableIndex < points.length - 1 &&
+    pointsCoincide(
+      points[firstPushableIndex] as RoutePoint,
+      points[0] as RoutePoint,
+    ) &&
+    (points[firstPushableIndex]!.z ?? 0) !== (points[0]!.z ?? 0)
+  ) {
+    firstPushableIndex += 1
+  }
+
+  while (
+    lastPushableIndex > 0 &&
+    pointsCoincide(
+      points[lastPushableIndex] as RoutePoint,
+      points[points.length - 1] as RoutePoint,
+    ) &&
+    (points[lastPushableIndex]!.z ?? 0) !== (points[points.length - 1]!.z ?? 0)
+  ) {
+    lastPushableIndex -= 1
+  }
+
   const addPushableIndex = (index: number) => {
-    if (index <= 0 || index >= points.length - 1) return
+    if (index < firstPushableIndex || index > lastPushableIndex) return
     if (pushableIndexSet.has(index)) return
     const point = points[index]
     if (!point) return
@@ -38,7 +63,11 @@ export const getRoutePushableIndexes = (
       addPushableIndex(index)
     }
   } else {
-    for (let index = 1; index < points.length - 1; index += 1) {
+    for (
+      let index = firstPushableIndex;
+      index <= lastPushableIndex;
+      index += 1
+    ) {
       addPushableIndex(index)
     }
   }
@@ -52,7 +81,11 @@ export const getRoutePushableIndexes = (
     const activePoint = points[activeIndex]
     if (!activePoint) continue
 
-    for (let index = 1; index < points.length - 1; index += 1) {
+    for (
+      let index = firstPushableIndex;
+      index <= lastPushableIndex;
+      index += 1
+    ) {
       if (pushableIndexSet.has(index)) continue
       const point = points[index]
       if (!point) continue
